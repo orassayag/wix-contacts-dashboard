@@ -95,10 +95,11 @@ of the submission document is written from it.
 
 ## Reflection
 
-- **In my own testing:** the second AI assistant found the exact Wix rule on member emails
-  quickly. But it couldn't run the project, because it had no access to the files, so it could
-  only reason from my screenshots. The real check was running the demo myself. AI is fast at
-  finding and matching documentation, but someone still has to run the thing.
+- **In my own testing:** running the demo and checking the docs made the member-email rule and the
+  whole add, edit, search and delete flow clear. I ran it in demo mode on sample data, so my own
+  pass didn't touch real Wix responses or error handling. Those are covered by `npm run check`
+  against the live site. Clicking through the UI plus reading the Wix docs still gave me a solid
+  picture of how it should behave.
 - **Most helpful:** turning a detailed plan into a tested, running app quickly; checking a claim
   against reality (the live Wix site, the installed SDK typings, the app's source maps) instead
   of trusting memory; and keeping the paperwork honest (commit trailers, this log).
