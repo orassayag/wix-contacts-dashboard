@@ -31,6 +31,20 @@ of the submission document is written from it.
 | 4 | Wrote all code, tests, README and demo recording ("vibe coding", as the brief asks), and ran every check | Typed the 6-digit Wix verification code that created the API key; approved making the repo public |
 | Document | Assembled the .docx and PDF from the notes | Final read and submission |
 
+## What I did without AI
+
+- **My own projects.** HaMitaperim, project-cosmos and super-status (Bonus) were built before
+  this assignment. I chose which projects to feature.
+- **Setup.** I created the Wix account and the *ShopNest* test site.
+- **Key decisions.**
+  - To let AI write Task 1, and to disclose it rather than hide it.
+  - To make the Task 4 repository public.
+  - The output format: Word and PDF.
+  - To approve creating a real API key for the test site.
+- **Planning.** I reviewed the plan over two rounds before any code was written.
+- **Security step.** I typed the 6-digit Wix verification code that created the API key. The AI
+  couldn't, and shouldn't.
+
 ## Task 4 changes in git
 
 - AI-written commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
