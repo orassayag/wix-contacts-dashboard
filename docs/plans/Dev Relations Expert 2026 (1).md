@@ -10,11 +10,13 @@ hand, because the brief advises against AI there. Tasks 2 and 3 are hands-on rev
 apps, written from notes taken while testing.
 
 Task 4 answers a customer, Yotam, who wants a dashboard to add, edit and delete Wix contacts
-using an API key. We build it as a separate web app with a small server. The server holds the
-API key (a secret that works like a master password for the site) so the browser page never
-sees it. API keys are meant for services that run outside Wix, which is why this is a separate
-app and not a page inside the Wix owner's dashboard. The guidance for Yotam explains both
-choices, and says when an in-Wix dashboard page would be the better fit.
+using an API key. We build it as a separate web app with a small server that only this computer
+can reach. The server holds the API key (a secret that works like a master password for the
+site) so the browser page never sees it. API keys are meant for services that run outside Wix,
+which is why this is a separate app and not a page inside the Wix owner's dashboard. It uses
+the current version of Wix's Contacts API, and a try-it mode runs it on sample contacts for
+anyone without a Wix site. The guidance for Yotam explains both choices, and shows side by side
+how the same action would look as a page inside Wix.
 
 ## Scope
 
@@ -32,12 +34,23 @@ choices, and says when an in-Wix dashboard page would be the better fit.
   and at least one missing feature, covering behavior, marketing text and images, and bugs.
 - Task 3: a review of the submitted app — each problem (wrong API use, UI or usability) with
   its impact, a fix and links to the relevant Wix docs.
-- Task 4: a contacts dashboard where Yotam can list, search and page through contacts, and add,
-  edit and delete them. Edits keep working when the same contact is edited several times in a
-  row. Delete asks "Delete <name>?" first. The add/edit form flags a badly formed email or
-  phone next to the field before anything is sent to Wix.
-- Task 4: one command that adds, edits twice and deletes a throwaway contact on a real test
-  site and reports pass or fail, so a reviewer can prove it works without clicking.
+- Task 4: a contacts dashboard where Yotam can list contacts, search them by first name, last
+  name or email, and page through them, and add, edit and delete them.
+  - Editing saves only what he changed; the contact's other emails, phones and details stay as
+    they were. Edits keep working when the same contact is edited several times in a row.
+  - Delete asks "Delete <name>?" first.
+  - The form flags a badly formed email or phone next to the field before anything is sent.
+  - Each action shows its progress and result ("Saving…", "Contact updated"), and buttons are
+    greyed out while a request runs.
+  - When Wix refuses something, he reads a plain message that says what to do.
+  - Site members carry a "Member" tag, since their email and deletion are managed in Members.
+  - Contact details always show as plain text, so a strange name typed into a site form can
+    never run anything in the dashboard.
+- Task 4: one command that runs a throwaway contact through add, edit twice and delete on a real
+  test site, and also confirms Wix's refusals (an out-of-date edit, a duplicate email) get the
+  right message. It reports pass or fail, so a reviewer can prove it works without clicking.
+- Task 4: a try-it mode that starts the dashboard on a handful of sample contacts, with no Wix
+  site or key needed.
 - Task 4: a README that lets a reviewer run it against their own test site in a few steps, the
   guidance for Yotam, the versions of the Wix tools used, and a short screen recording.
 - Bonus: links to apps and projects already built.
@@ -49,11 +62,12 @@ choices, and says when an in-Wix dashboard page would be the better fit.
 - Tasks 1–3 and the final document are not built by the automated build pipeline; they are
   manual research and testing. Only Task 4 is.
 - No login or user accounts for the Task 4 dashboard. It is a local example run by one person
-  on their own machine, and the README says so.
-- No undo for delete. Wix deletes contacts permanently; the confirmation and the README's
-  "use a test site" warning are the safeguard.
-- No contact fields beyond name, email and phone. Labels, addresses and custom fields are
-  pointed to in the guidance, not built.
+  on their own machine, reachable only from that machine, and the README says so.
+- No undo for delete in the dashboard. Wix moves a deleted contact to its trash for 90 days;
+  the confirmation and the README's "use a test site" warning are the safeguard.
+- No contact fields beyond name, one email and one phone in the form. Other emails and phones
+  on a contact are kept untouched but not shown. Labels, addresses and custom fields are pointed
+  to in the guidance, not built.
 - No hosting of the Task 4 app. Reviewers run it locally.
 
 ## Steps
@@ -71,38 +85,60 @@ From here on, every AI session and every finding has a place to be written down 
 
 ### 2. The contacts server works against a test site
 
-A small server, holding the API key, can list, add, edit and delete contacts on a Wix test
-site. One command proves the whole cycle.
+A small server, holding the API key and reachable only from this computer, can list, add, edit
+and delete contacts on a Wix test site. One command proves the whole cycle, and a try-it mode
+runs it on sample contacts.
 
 - [ ] With the API key and site ID filled into a local settings file, the server starts with
       one command. With either missing, it stops with a message naming what is missing.
+- [ ] Another device on the same network cannot open the dashboard.
+- [ ] The try-it start command runs with no settings file and serves a few sample contacts,
+      one of them a site member. A simple "I'm alive" address answers in both modes.
 - [ ] The check command adds a throwaway contact, edits it twice in a row, deletes it, and
       prints PASS. It removes the contact even when a step fails.
+- [ ] The same command tries an out-of-date edit and a duplicate email on purpose, and confirms
+      each gets its plain message; it also confirms that editing the name leaves a second email
+      on the contact in place.
 - [ ] A badly formed email or phone is refused with a message naming the field, without
-      calling Wix.
-- [ ] Listing returns one page of contacts at a time and can filter by name or email.
-- [ ] The API key appears nowhere in what the server sends back.
+      calling Wix. An old phone the user didn't touch is never re-checked.
+- [ ] Listing returns one page of contacts at a time, says whether more pages exist, and finds
+      a contact by first name, last name or email.
+- [ ] Each Wix refusal gets its own plain message: out-of-date edit, duplicate email, changing a
+      member's email, deleting a member, and Wix unreachable.
+- [ ] The API key appears nowhere in what the server sends back, even when a Wix error message
+      contains it.
 
 ### 3. The dashboard page manages contacts
 
 A browser page on top of the server lets Yotam do everything by clicking.
 
-- [ ] The page lists contacts, with a search box and next/previous page buttons.
+- [ ] The page lists contacts, with a search box and next/previous page buttons. Next is off on
+      the last page and Previous on the first; a new search goes back to page 1; a search with
+      no match says "No contacts match".
 - [ ] Adding a contact shows it in the list; editing it twice in a row saves both times.
 - [ ] Deleting asks "Delete <name>?", and only removes the contact after a yes.
 - [ ] A bad email or phone shows a message next to that field, and nothing is saved.
-- [ ] If Wix rejects a request, the page shows a plain message, not a blank screen.
+- [ ] Each action shows "Loading…" or "Saving…" while it runs and a short confirmation when it
+      is done, and its buttons can't be clicked twice meanwhile.
+- [ ] If Wix rejects a request, the page shows that refusal's plain message, not a blank screen.
+      An out-of-date edit offers a "Reload this contact" button that brings in the latest copy.
+- [ ] Site members show a "Member" tag.
+- [ ] A contact whose name looks like page code shows as that odd text and runs nothing.
 - [ ] The API key cannot be found anywhere in the page or in the browser's network traffic.
 
 ### 4. A reviewer can run it from the README
 
-Someone who has never seen the project clones it and has it working on their own test site.
+Someone who has never seen the project clones it and has it working, first on sample contacts
+and then on their own test site.
 
 - [ ] The README opens with the guidance for Yotam: why a separate app with a server, why the
-      key stays on the server, and when an in-Wix dashboard page fits instead.
+      key stays on the server, and when an in-Wix dashboard page fits instead — with "add a
+      contact" shown both ways in a few lines.
+- [ ] The README shows the try-it command first, for a look without any Wix setup.
 - [ ] The README's setup covers: create the API key with the contacts permission, find the
       site ID, fill in the sample settings file, run one start command, run the check command.
-- [ ] The README warns to use a test site, because delete is permanent.
+- [ ] The README says the dashboard is reachable only from this computer, and warns to use a
+      test site because deleted contacts leave the list (they sit in Wix's trash for 90 days).
 - [ ] The README lists the Node and Wix package versions used, and links the Wix docs for each
       call the code makes.
 - [ ] A short screen recording shows add, edit twice, search and delete working.
@@ -110,17 +146,19 @@ Someone who has never seen the project clones it and has it working on their own
 ## DoD (Definition of Done)
 
 1. Open the AI log → it has an entry for every AI session, including planning and Task 4.
-2. Follow the Task 4 README on a fresh clone against a test site → the dashboard lists the
-   site's contacts.
-3. Add a contact, edit it twice, search for it, delete it with the confirmation → each step
-   shows the expected result in the page and on the Wix site's contacts list.
-4. Run the check command → PASS.
-5. Open the final document → Tasks 1–4, the bonus and the AI-usage section are all answered,
+2. On a fresh clone, run the try-it command → the dashboard opens with sample contacts, one
+   tagged "Member".
+3. Follow the Task 4 README against a test site → the dashboard lists the site's contacts.
+4. Add a contact, edit it twice, search for it by surname, delete it with the confirmation →
+   each step shows its confirmation in the page and the expected result on the Wix site's
+   contacts list.
+5. Run the check command → PASS, including the out-of-date edit and duplicate email cases.
+6. Open the final document → Tasks 1–4, the bonus and the AI-usage section are all answered,
    every Task 3 issue has impact, fix and a docs link, and Task 1 is marked as written without
    AI.
 
-The repo gates — type-check, lint, unit tests, end-to-end test and a start-up smoke run —
-pass with `/test`.
+The repo gates — type-check, lint, unit tests, end-to-end test and a start-up smoke run in
+try-it mode — pass with `/test`.
 
 ## Design
 
@@ -128,15 +166,20 @@ pass with `/test`.
 
 | Decision | Choice | Why | Alternatives considered |
 |---|---|---|---|
-| Kind of dashboard | Separate local web app | API-key login is meant for services outside Wix; matches "a service to manage my website's contacts" | A dashboard page extension inside the Wix owner's dashboard (uses the app's own login, not an API key — named in the guidance as the in-Wix option) |
+| Kind of dashboard | Separate local web app | API-key login is meant for services outside Wix; matches "a service to manage my website's contacts" | A dashboard page extension inside the Wix owner's dashboard (uses the app's own login, not an API key — shown side by side in the guidance as the in-Wix option) |
 | Where the API key lives | Only in the server, read from a gitignored `.env` | The key grants full site access; anything in the page is readable by anyone who opens it | Key in the page (unsafe); a Wix-hosted backend (needs a Wix app, not API-key auth) |
-| Wix toolkit | `@wix/sdk` `createClient` with `ApiKeyStrategy({ apiKey, siteId })` and the `contacts` module from `@wix/crm` | Current SDK for code running outside Wix; every call checked against the docs at build time | Velo `wix-crm-backend` (runs only inside a Wix site); raw REST calls (more code, same result) |
+| Who can reach the server | Listen on `127.0.0.1` only | No login, full control of the site's contacts; the default (all interfaces) exposes it to the local network | Bind all interfaces plus a login (more than a local example needs) |
+| Wix toolkit | `@wix/sdk` `createClient` with `ApiKeyStrategy({ apiKey, siteId })` and the `contactsV5` module from `@wix/crm` (export confirmed in `@wix/crm` 1.0.1720) | Current Contacts API; deleted contacts go to the trash for 90 days. Every call checked against the V5 docs pages at build time | The older `contacts` module (differently shaped calls, being superseded); Velo `wix-crm-backend` (runs only inside a Wix site); raw REST calls (more code, same result) |
 | Stack | Node 22 + TypeScript + Express; plain HTML/JS page served by the same server | One `npm start`, one process, nothing for the reviewer to build | React/Vite front-end (two processes or a build step, more than an example needs) |
 | Repo layout | Task 4 code at the repo root with its README; working notes, AI log and plans under `docs/` | Reviewers clone and run without hunting for a folder; the AI log travels with the code | Separate repo for Task 4 (splits the AI-usage record from the code) |
-| Edits and versions | The page sends the contact's `revision` with every edit; the server passes it to `updateContact` and returns the new one, which the page stores | Wix rejects an edit with a stale revision, so the second edit fails without this | Re-fetching the contact before each edit (extra call, hides conflicts) |
-| Search and paging | `queryContacts()` with `limit`/`skip` and a name/email starts-with filter | Built into the SDK; no extra service | Loading all contacts and filtering in the page (breaks on large sites) |
-| Validation | One small shared check for email and phone format, run in the page and again in the server | Gives the user a field-level message; the server never trusts the page | A validation library (more than two fields need) |
-| Testing | Vitest unit tests with a fake contacts service; one Playwright end-to-end test against the app wired to the fake; the check command for the real Wix site | Unit tests prove behavior without credentials; the check command proves the real SDK calls | Only manual clicking (unrepeatable); end-to-end against a real site in CI (needs secrets) |
+| Edits and versions | The page sends the contact's `revision` with every edit; the server passes it to the update call and returns the new one, which the page stores | Wix rejects an edit with a stale revision, so the second edit fails without this | Re-fetching the revision before each edit (hides conflicts) |
+| What an edit sends | The page sends only changed fields. The server reads the current contact, replaces only the shown primary email/phone entry (or removes that one entry when the field is cleared), keeps every other email, phone and detail, and updates with the page's revision | A contact can hold several emails and phones; sending the whole form would wipe the extras, and re-checking an untouched old phone would block the save. The read is for merging only, so a stale revision is still refused | Sending the full form (data loss); clearing a field keeps the old value (surprising — the user emptied it on purpose) |
+| Search and paging | V5 query with `limit`/offset paging, an OR filter over first name, last name and email, and the returned paging details to enable Next/Previous | A typed surname must find the person; the page must know when it reached the end | Loading all contacts and filtering in the page (breaks on large sites); first-name/email only (misses surnames) |
+| Validation | One plain JavaScript module for email and phone format, loaded by the page as a script and imported by the server; only fields present in the request are checked | Browsers can't run TypeScript and there is no build step; one copy means page and server can't disagree | A TypeScript module served to the page (won't load); two copies (drift); a validation library (more than two fields need) |
+| Wix refusals | Map by Wix's error reason code (`applicationError.code`, confirmed from the V5 docs and the check command), not the HTTP status alone, to a short message per case | Different refusals share a status code and need different advice | One generic "reload" message for every 409 (wrong advice for a duplicate email) |
+| Showing contact data | Always `textContent`, never `innerHTML`, for anything that came from Wix | Contacts come from public site forms, so any visitor picks the "name" | Escaping helper over HTML strings (easy to miss one spot) |
+| Try-it mode and start-up check | `DEMO=1` (`npm run demo`) starts the app on the in-memory contacts store seeded with sample people; `GET /api/health` returns `{ ok: true }` in both modes | Lets a reviewer see the dashboard without a site, and lets `/test`'s smoke run start the real app where no key exists | Skipping the smoke run (a gate that always fails or is ignored); a separate demo app (a second copy to maintain) |
+| Testing | Vitest unit tests on the in-memory store; one Playwright end-to-end test against the app wired to it; the check command for the real Wix site | Unit tests prove behavior without credentials; the check command proves the real SDK calls and refusals | Only manual clicking (unrepeatable); end-to-end against a real site in CI (needs secrets) |
 | Two tracks | Tasks 1–3, the bonus and the document are done by hand; only Task 4 goes through the build | Only Task 4 is code; Task 1 must stay AI-free | Planning the whole brief as build steps (puts Task 1 through AI) |
 
 ### 1. AI log and evidence notes are in place
@@ -155,51 +198,87 @@ pass with `/test`.
 
 - **Build:**
   - `src/config.ts` — reads `WIX_API_KEY` and `WIX_SITE_ID` from `.env`; exits 1 naming the
-    missing variable. `.env.example` with both; `.env` in `.gitignore`.
-  - `src/wix.ts` — the SDK client (`createClient` + `ApiKeyStrategy`) and a contacts service
-    with `list({ search, limit, offset })`, `create(input)`, `update(id, revision, input)`,
-    `remove(id)`, mapping Wix contacts to `{ id, revision, firstName, lastName, email, phone }`.
-    Confirm each method name, argument order and query filter field in the Wix SDK docs, and
-    put the link next to the call in the README.
-  - `src/validate.ts` — email and phone format check returning field errors; also served to the
-    page.
-  - `src/app.ts` — `createApp(contactsService)` Express app: `GET /api/contacts`,
-    `POST /api/contacts`, `PATCH /api/contacts/:id` (body carries `revision`, response carries
-    the new one), `DELETE /api/contacts/:id`. 400 with field errors on bad input; Wix errors
-    mapped to a short message (409 for a stale revision, telling the user to reload). Error
-    bodies never include the key or raw SDK config. `src/server.ts` starts it on port 3000.
-  - `scripts/check.ts` (`npm run check`) — real service: create a contact named
-    `dashboard-check-<timestamp>`, update twice using each returned revision, delete, print
-    PASS or FAIL with the failing step; delete in `finally`.
+    missing variable. Skipped when `DEMO=1`. `.env.example` with both; `.env` in `.gitignore`.
+  - `src/wix.ts` — the SDK client (`createClient` + `ApiKeyStrategy` + `contactsV5`) and a
+    contacts service with `list({ search, limit, offset })` → `{ items, hasNext }`,
+    `create(input)`, `update(id, revision, changes)`, `remove(id)`, mapping Wix contacts to
+    `{ id, revision, firstName, lastName, email, phone, isMember }`. `update` reads the contact,
+    merges `changes` into the primary email/phone entry only, and sends the page's revision.
+    Confirm each V5 method name, argument shape, query filter operators, paging fields and the
+    member field in the V5 docs, and put the link next to the call in the README.
+  - `src/memoryContacts.ts` — in-memory contacts service with the same interface, revision
+    checks, duplicate-email and member refusals shaped like Wix's errors, and a seed of ~5
+    sample people (one member). Used by the tests and by `DEMO=1`.
+  - `public/validate.js` — email and phone format check returning field errors, plain
+    JavaScript; the server imports the same file.
+  - `src/errors.ts` — maps a Wix error's reason code to `{ status, message, action? }`: stale
+    revision → 409 with `action: "reload"`; duplicate email → 409 "A contact with this email
+    already exists"; member email change and member delete → 400 pointing to Members; network
+    failure or unknown → 502 "Couldn't reach Wix — try again". Messages are fixed strings, never
+    the raw error text.
+  - `src/app.ts` — `createApp(contactsService)` Express app: `GET /api/health`,
+    `GET /api/contacts` (`search`, `page`), `GET /api/contacts/:id` (for reload),
+    `POST /api/contacts`, `PATCH /api/contacts/:id` (body carries `revision` and only the
+    changed fields; response carries the new revision), `DELETE /api/contacts/:id`. 400 with
+    field errors on bad input. Error bodies never include the key or raw SDK config.
+    `src/server.ts` listens on `127.0.0.1:3000`, using `memoryContacts` when `DEMO=1`.
+  - `scripts/check.ts` (`npm run check`) — real service: create `dashboard-check-<timestamp>`
+    with two emails, update the name twice using each returned revision and confirm the second
+    email survives, attempt an update with the first (stale) revision and expect the reload
+    message, create a second contact with the same email and expect the duplicate message,
+    delete; print PASS or FAIL with the failing step; delete every created contact in `finally`.
 - **Verify:**
-  - `tests/app.test.ts` — routes call the service correctly, a second edit uses the revision
-    returned by the first, bad email/phone returns 400 without calling the service, error
-    bodies never contain the key — unit (Supertest + fake service).
+  - `tests/app.test.ts` — routes call the service correctly; a second edit uses the revision
+    returned by the first; an edit sends only changed fields and keeps the extra emails; bad
+    email/phone returns 400 without calling the service while an untouched invalid phone does
+    not block a name edit; each refusal returns its message; `/api/health` answers — unit
+    (Supertest + `memoryContacts`).
+  - `tests/leak.test.ts` — with a made-up `WIX_API_KEY`, the store throws an error whose message
+    contains the key; no response body from any route contains it — unit.
   - `tests/validate.test.ts` — accepted and rejected email/phone formats — unit.
-  - `tests/config.test.ts` — a missing variable stops start-up with its name — unit.
-  - `npm run check` — the real SDK calls work end to end on a test site — manual, needs
-    credentials, so not in CI.
+  - `tests/config.test.ts` — a missing variable stops start-up with its name; `DEMO=1` starts
+    without either — unit.
+  - `tests/server.test.ts` — the server's listen address is `127.0.0.1` — unit.
+  - `npm run check` — the real SDK calls, the edit merge and the refusal codes work on a test
+    site — manual, needs credentials, so not in CI.
 
 ### 3. The dashboard page manages contacts
 
-- **Build:** `public/index.html` and `public/app.js` served by the Express app: a table of
-  contacts, a search box (debounced) and next/previous buttons; an add/edit form using the
-  shared validation with messages next to each field; edit stores the returned revision on the
-  row; delete uses an in-page confirm dialog reading "Delete <name>?"; an error banner for
-  failed requests. The page only calls `/api/*`.
-- **Verify:** `tests/e2e/dashboard.spec.ts` — against `createApp(fakeService)`: add shows the
-  contact, two edits in a row both save, cancelling the delete keeps the contact and confirming
-  removes it, a bad email shows the field message and sends nothing, and no response or page
-  source contains the key — e2e (Playwright), because the confirm dialog and field messages
-  only exist in the browser.
+- **Build:** `public/index.html` and `public/app.js` served by the Express app, loading
+  `public/validate.js` as a script.
+  - A table of contacts built with `textContent` only, a "Member" tag from `isMember`, a search
+    box (debounced, resets to page 1) and next/previous buttons driven by `hasNext` and the
+    current page; an empty result shows "No contacts match".
+  - An add/edit form with messages next to each field; edit sends only changed fields and
+    stores the returned revision on the row.
+  - Delete uses an in-page confirm dialog reading "Delete <name>?".
+  - A status area showing "Loading…", "Saving…", "Contact added/updated/deleted"; the acting
+    buttons are disabled until the request settles.
+  - An error banner showing the server's message; on `action: "reload"` it offers "Reload this
+    contact", which fetches the contact and refills the form.
+  - The page only calls `/api/*`.
+- **Verify:** `tests/e2e/dashboard.spec.ts` — against `createApp(memoryContacts)`: add shows the
+  contact and its confirmation, two edits in a row both save, a surname search finds the
+  contact, a no-match search shows "No contacts match", Next is disabled on the last page,
+  cancelling the delete keeps the contact and confirming removes it, a bad email shows the field
+  message and sends nothing, the Save button is disabled while saving, a stale edit shows the
+  reload button, a member shows its tag, a contact named `<img src=x onerror=window.pwned=1>`
+  shows as text and leaves `window.pwned` unset, and no response or page source contains the
+  key — e2e (Playwright), because the dialog, field messages and rendering only exist in the
+  browser.
 
 ### 4. A reviewer can run it from the README
 
-- **Build:** `README.md` — guidance for Yotam first (structure, why the server holds the key,
-  when to use a dashboard page extension instead, with docs links), then setup (API Keys
-  Manager, the contacts permission, finding the site ID, `.env`, `npm install`, `npm start`,
-  `npm run check`), the test-site warning, versions of Node, `@wix/sdk` and `@wix/crm`, and a
-  link to the recording. The recording is captured with Playwright against a test site and
-  linked from the README (`docs/demo/`).
+- **Build:** `README.md`:
+  - Guidance for Yotam first: structure, why the server holds the key, when to use a dashboard
+    page extension instead, and a short side-by-side of "add a contact" — this server
+    (`ApiKeyStrategy` + `contactsV5.createContact`) vs. a dashboard page extension (the app's own
+    login, same call, no key) — written from the docs, with links.
+  - Try it: `npm install`, `npm run demo`.
+  - Setup: API Keys Manager, the contacts permission, finding the site ID, `.env`, `npm start`,
+    `npm run check`.
+  - Localhost-only note, the test-site warning with the 90-day trash, versions of Node,
+    `@wix/sdk` and `@wix/crm` as installed, and a link to the recording (captured with
+    Playwright against a test site, stored under `docs/demo/`).
 - **Verify:** no automated test — documentation. Checked by following the README on a fresh
-  clone against a test site, per the DoD.
+  clone, first in try-it mode and then against a test site, per the DoD.
