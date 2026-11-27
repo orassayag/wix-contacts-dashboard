@@ -1,0 +1,39 @@
+{
+  "name": "wix-contacts-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local dashboard that adds, edits, searches and deletes Wix contacts with API-key authentication.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "demo": "DEMO=1 tsx src/server.ts",
+    "check": "tsx scripts/check.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@wix/crm": "^1.0.1720",
+    "@wix/sdk": "^1.21.19",
+    "dotenv": "^17.4.2",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

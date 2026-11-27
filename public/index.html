@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wix Contacts Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Contacts</h1>
+      <span id="mode-badge" class="badge" data-testid="mode-badge">…</span>
+    </header>
+
+    <main>
+      <div id="error-banner" class="banner banner-error" role="alert" hidden>
+        <span id="error-message"></span>
+        <button id="reload-contact" type="button" hidden>Reload this contact</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section class="toolbar">
+        <label class="search">
+          <span class="visually-hidden">Search contacts</span>
+          <input id="search" type="search" placeholder="Search by name, email or phone" autocomplete="off" />
+        </label>
+        <button id="add-contact" type="button" class="primary">Add contact</button>
+      </section>
+
+      <section id="editor" class="editor" hidden>
+        <h2 id="editor-title">Add contact</h2>
+        <form id="contact-form" novalidate>
+          <label>First name <input name="firstName" autocomplete="off" /></label>
+          <label>Last name <input name="lastName" autocomplete="off" /></label>
+          <label>
+            Email <input name="email" type="email" autocomplete="off" />
+            <small class="field-note" data-note-for="email"></small>
+            <small class="field-error" data-error-for="email"></small>
+          </label>
+          <label>
+            Phone <input name="phone" type="tel" autocomplete="off" />
+            <small class="field-error" data-error-for="phone"></small>
+          </label>
+          <small class="field-error form-error" data-error-for="form"></small>
+          <div class="actions">
+            <button id="save-contact" type="submit" class="primary">Save</button>
+            <button id="cancel-edit" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <table class="contacts">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="contact-rows"></tbody>
+      </table>
+      <p id="empty-state" class="empty" hidden>No contacts match</p>
+
+      <nav class="pager" aria-label="Pages">
+        <button id="prev-page" type="button" disabled>Previous</button>
+        <button id="next-page" type="button" disabled>Next</button>
+      </nav>
+    </main>
+
+    <dialog id="delete-dialog">
+      <p id="delete-question"></p>
+      <div class="actions">
+        <button id="confirm-delete" type="button" class="danger">Delete</button>
+        <button id="close-delete" type="button">Cancel</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
