@@ -183,9 +183,12 @@ button:disabled {
 }
 
 .row-actions {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.row-actions button + button {
+  margin-left: 6px;
 }
 
 .tag {
