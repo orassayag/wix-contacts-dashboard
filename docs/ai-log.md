@@ -12,6 +12,7 @@ of the submission document is written from it.
 | **Claude in Chrome** (browser extension, driven by Claude Code) | Clicking through Wix: Developer Center app, API key, installing and testing both apps, screenshots |
 | Claude Code **web-fetch subagents** | Reading Wix docs pages and checking every docs link cited |
 | **Playwright** (no AI) | Browser tests and the Task 4 demo recording |
+| A second, separate AI chat assistant | Helped me check the dashboard's member-email rule against the Wix docs |
 
 ## Sessions
 
@@ -44,6 +45,15 @@ of the submission document is written from it.
 - **Planning.** I reviewed the plan over two rounds before any code was written.
 - **Security step.** I typed the 6-digit Wix verification code that created the API key. The AI
   couldn't, and shouldn't.
+- **Tested the Task 4 demo myself.** I ran `npm run demo` and clicked through the dashboard:
+  - **Add.** Added a contact.
+  - **Edit.** Edited a regular contact: its email field is editable. Edited a site member
+    (Yael): the email field is locked with "Change this in Members".
+  - **Delete.** Deleted a contact through the confirmation dialog and saw "Contact deleted".
+  - **Search and list.** Used search, saw the "Member" badge, and saw Previous/Next correctly
+    disabled with only one page.
+
+  Everything behaved as described.
 
 ## Task 4 changes in git
 
@@ -64,6 +74,10 @@ of the submission document is written from it.
 - **Every Wix docs link** in Tasks 3 and 4 was fetched and checked by a subagent. Two were wrong
   and were replaced.
 - **Screenshots** were checked for personal data before being committed to a public repo.
+- **My own docs check (with a second AI assistant).** I checked the member-email rule against
+  Wix's *Update Contact* docs. A site member's main email can't be changed through the Contacts
+  API, only through the Members API. The dashboard locks that field and points to Members, which
+  matches the docs. No change needed.
 
 ## What was corrected (AI's first answer → what was true)
 
@@ -81,6 +95,10 @@ of the submission document is written from it.
 
 ## Reflection
 
+- **In my own testing:** the second AI assistant found the exact Wix rule on member emails
+  quickly. But it couldn't run the project, because it had no access to the files, so it could
+  only reason from my screenshots. The real check was running the demo myself. AI is fast at
+  finding and matching documentation, but someone still has to run the thing.
 - **Most helpful:** turning a detailed plan into a tested, running app quickly; checking a claim
   against reality (the live Wix site, the installed SDK typings, the app's source maps) instead
   of trusting memory; and keeping the paperwork honest (commit trailers, this log).
