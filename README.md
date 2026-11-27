@@ -234,7 +234,7 @@ docs/                  the rest of the assignment, notes, AI-usage log, prompts
 
 | Call | Docs |
 |---|---|
-| `createClient` + `ApiKeyStrategy` | [Set up a Wix client](https://dev.wix.com/docs/api-reference/articles/sdk-setup-and-usage/set-up-a-wix-client) · [About API keys](https://dev.wix.com/docs/api-reference/articles/authentication/about-api-keys) |
+| `createClient` + `ApiKeyStrategy` | [Set up a Wix client](https://dev.wix.com/docs/api-reference/articles/sdk-setup-and-usage/set-up-a-wix-client) · [Authentication methods (API keys)](https://dev.wix.com/docs/overview/auth-permissions/authentication-methods) |
 | `contactsV5.searchContacts` | [Search Contacts](https://dev.wix.com/docs/api-reference/crm/members-contacts/contacts/contacts-v5/search-contacts) |
 | `contactsV5.getContact` | [Get Contact](https://dev.wix.com/docs/api-reference/crm/members-contacts/contacts/contacts-v5/get-contact) |
 | `contactsV5.createContact` | [Create Contact](https://dev.wix.com/docs/api-reference/crm/members-contacts/contacts/contacts-v5/create-contact) |
